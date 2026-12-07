@@ -8,6 +8,8 @@ const ordering = document.getElementById('ordering');
 const cartPanel = document.getElementById('cart-panel');
 const cartItems = document.getElementById('cart-items');
 const cartCount = document.getElementById('cart-count');
+const cartSummary = document.getElementById('cart-summary');
+const cartToggle = document.getElementById('cart-toggle');
 const statusEl = document.getElementById('order-status');
 const categoryTabs = document.getElementById('category-tabs');
 const searchInput = document.getElementById('catalog-search');
@@ -62,17 +64,17 @@ function renderCart(){
     const plus=document.createElement('button');plus.type='button';plus.textContent='+';plus.setAttribute('aria-label','Increase quantity');plus.onclick=()=>{item.quantity++;renderCart();};
     controls.append(minus,qty,plus);row.append(info,controls);cartItems.append(row);
   });
-  const total=cart.reduce((sum,x)=>sum+x.price*x.quantity,0);const t=document.createElement('p');t.className='cart-total';t.textContent=`Subtotal: ${money(total)} · VAT and service charge excluded`;cartItems.append(t);
+  const total=cart.reduce((sum,x)=>sum+x.price*x.quantity,0);cartSummary.textContent=money(total);cartToggle.setAttribute('aria-label',`View cart, ${cartCount.textContent} items, subtotal ${money(total)}`);const t=document.createElement('p');t.className='cart-total';t.textContent=`Subtotal: ${money(total)} · VAT and service charge excluded`;cartItems.append(t);
 }
 const originalOpenMenu=window.openMenu;
 window.openMenu=function(key){
   originalOpenMenu(key);activeDepartment=key==='lobby'?'lobby':'restaurant';
   const canOrder=key==='restaurant'||key==='lobby';ordering.hidden=!canOrder;
-  if(canOrder){cartPanel.hidden=true;statusEl.textContent='';activeCategory='All';searchInput.value='';renderCategories();renderCatalog();renderCart();}
+  if(canOrder){cartPanel.hidden=true;cartToggle.setAttribute('aria-expanded','false');statusEl.textContent='';activeCategory='All';searchInput.value='';renderCategories();renderCatalog();renderCart();}
 };
 searchInput.addEventListener('input',renderCatalog);
-document.getElementById('cart-toggle').addEventListener('click',()=>{cartPanel.hidden=false;renderCart();cartPanel.scrollIntoView({behavior:'smooth',block:'start'});});
-document.getElementById('cart-close').addEventListener('click',()=>cartPanel.hidden=true);
+cartToggle.addEventListener('click',()=>{cartPanel.hidden=false;cartToggle.setAttribute('aria-expanded','true');renderCart();cartPanel.querySelector('input')?.focus({preventScroll:true});});
+document.getElementById('cart-close').addEventListener('click',()=>{cartPanel.hidden=true;cartToggle.setAttribute('aria-expanded','false');cartToggle.focus();});
 document.getElementById('checkout-form').addEventListener('submit',async e=>{
   e.preventDefault();const cart=currentCart();if(!cart.length){statusEl.textContent='Please add at least one item.';return;}
   if(LCS_ORDER_API.includes('PASTE_YOUR')){statusEl.textContent='Ordering is not connected yet. The hotel administrator must finish the secure Telegram setup.';return;}
