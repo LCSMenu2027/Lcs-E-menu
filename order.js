@@ -76,12 +76,19 @@ searchInput.addEventListener('input',renderCatalog);
 cartToggle.addEventListener('click',()=>{cartPanel.hidden=false;cartToggle.setAttribute('aria-expanded','true');renderCart();cartPanel.querySelector('input')?.focus({preventScroll:true});});
 document.getElementById('cart-close').addEventListener('click',()=>{cartPanel.hidden=true;cartToggle.setAttribute('aria-expanded','false');cartToggle.focus();});
 document.getElementById('checkout-form').addEventListener('submit',async e=>{
-  e.preventDefault();const cart=currentCart();if(!cart.length){statusEl.textContent='Please add at least one item.';return;}
+  e.preventDefault();
+  const checkoutForm = e.currentTarget;
+  const cart = currentCart();
+  
+  if (!cart.length) {
+    statusEl.textContent = 'Please add at least one item.';
+    return;
+  }
   if(LCS_ORDER_API.includes('PASTE_YOUR')){statusEl.textContent='Ordering is not connected yet. The hotel administrator must finish the secure Telegram setup.';return;}
-  const form=new FormData(e.currentTarget);
+  const form=new FormData(checkoutForm);
   const order={department:activeDepartment==='lobby'?'cafe':'restaurant',orderId:`${activeDepartment==='lobby'?'CAFE':'REST'}-${Date.now().toString().slice(-7)}`,guestName:form.get('guestName'),roomNumber:form.get('roomNumber'),serveAt:form.get('serveAt'),specialRequest:form.get('specialRequest'),items:cart.map(({name,price,quantity})=>({name,price,quantity})),subtotal:cart.reduce((sum,x)=>sum+x.price*x.quantity,0)};
   const button=e.currentTarget.querySelector('.place-order');button.disabled=true;button.textContent='Sending order…';statusEl.textContent='';
-  try{const res=await fetch(LCS_ORDER_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)});const data=await res.json();if(!res.ok||!data.ok)throw new Error(data.error||'Could not send order');statusEl.textContent=`Order sent successfully. Reference: ${order.orderId}`;carts[activeDepartment]=[];e.currentTarget.reset();renderCart();}
+  try{const res=await fetch(LCS_ORDER_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)});const data=await res.json();if(!res.ok||!data.ok)throw new Error(data.error||'Could not send order');statusEl.textContent=`Order sent successfully. Reference: ${order.orderId}`;carts[activeDepartment]=[];checkoutForm.reset();renderCart();}
   catch(err){statusEl.textContent=`Order was not sent: ${err.message}. Please contact hotel staff.`;}
   finally{button.disabled=false;button.textContent='Place order';}
 });
