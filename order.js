@@ -1,5 +1,5 @@
 /* Configure this with your deployed secure Cloudflare Worker URL. */
-const LCS_ORDER_API = 'https://lcs-menu-orders.khemrapubg168.workers.dev/';
+const LCS_ORDER_API = 'https://lcs-menu-orders.khemrapubg168.workers.dev';
 const carts = { restaurant: [], lobby: [] };
 let activeDepartment = 'restaurant';
 let activeCategory = 'All';
