@@ -31,18 +31,18 @@ export default {
     const lines = order.items.map((item, i) => `${i + 1}. ${item.name} × ${item.quantity}${Number.isFinite(Number(item.price)) ? ` — $${(Number(item.price) * Number(item.quantity)).toFixed(2)}` : ''}${item.note ? `\n   Note: ${item.note}` : ''}`);
     const message = [
     `🧾 Order: ${String(order.orderId || 'New').slice(0, 40)}`,
-    '\n',
+    '============================',
     `👤 Guest: ${String(order.guestName).slice(0, 100)}`,
     `🏨 Room: ${String(order.roomNumber).slice(0, 30)}`,
     `🕒 Serve at: ${String(order.serveAt).slice(0, 80)}`,
-    '\n',
+    ' ',
     '🍽️ ITEMS',
-    '\n',
+    ' ',
     ...lines,
-    '',
+    '============================',
     Number.isFinite(Number(order.subtotal))
       ? `💰 Subtotal: $${Number(order.subtotal).toFixed(2)} (excludes VAT/service charge)`
-      : '\n',
+      : '',
     order.specialRequest
       ? `📝 Special request: ${String(order.specialRequest).slice(0, 500)}`
       : '',
