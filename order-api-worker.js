@@ -30,16 +30,25 @@ export default {
     const title = restaurant ? 'LCS RESTAURANT — NEW ORDER' : 'LCS LOBBY CAFÉ — NEW ORDER';
     const lines = order.items.map((item, i) => `${i + 1}. ${item.name} × ${item.quantity}${Number.isFinite(Number(item.price)) ? ` — $${(Number(item.price) * Number(item.quantity)).toFixed(2)}` : ''}${item.note ? `\n   Note: ${item.note}` : ''}`);
     const message = [
-      `🔔 ${title}`,
-      `Order: ${String(order.orderId || 'New').slice(0, 40)}`,
-      `Guest: ${String(order.guestName).slice(0, 100)}`,
-      `Room: ${String(order.roomNumber).slice(0, 30)}`,
-      `Serve at: ${String(order.serveAt).slice(0, 80)}`,
-      '', 'ITEMS', ...lines,
-      Number.isFinite(Number(order.subtotal)) ? `Subtotal: $${Number(order.subtotal).toFixed(2)} (excludes VAT/service charge)` : '',
-      order.specialRequest ? `\nSpecial request: ${String(order.specialRequest).slice(0, 500)}` : '',
-      '', 'Payment: Pay at hotel (no online payment)',
-    ].filter(Boolean).join('\n');
+    `🧾 Order: ${String(order.orderId || 'New').slice(0, 40)}`,
+    '',
+    `👤 Guest: ${String(order.guestName).slice(0, 100)}`,
+    `🏨 Room: ${String(order.roomNumber).slice(0, 30)}`,
+    `🕒 Serve at: ${String(order.serveAt).slice(0, 80)}`,
+    '',
+    '🍽️ ITEMS',
+    '',
+    ...lines,
+    '',
+    Number.isFinite(Number(order.subtotal))
+      ? `💰 Subtotal: $${Number(order.subtotal).toFixed(2)} (excludes VAT/service charge)`
+      : '',
+    order.specialRequest
+      ? `📝 Special request: ${String(order.specialRequest).slice(0, 500)}`
+      : '',
+    '',
+    '💳 Payment: Pay at hotel (no online payment)',
+  ].filter(Boolean).join('\n');
     const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: chatId, text: message })
