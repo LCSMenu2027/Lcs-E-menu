@@ -35,14 +35,14 @@ export default {
     `👤 Guest: ${String(order.guestName).slice(0, 100)}`,
     `🏨 Room: ${String(order.roomNumber).slice(0, 30)}`,
     `🕒 Serve at: ${String(order.serveAt).slice(0, 80)}`,
-    '',
+    '\n',
     '🍽️ ITEMS',
-    '',
+    '\n',
     ...lines,
     '',
     Number.isFinite(Number(order.subtotal))
       ? `💰 Subtotal: $${Number(order.subtotal).toFixed(2)} (excludes VAT/service charge)`
-      : '',
+      : '\n',
     order.specialRequest
       ? `📝 Special request: ${String(order.specialRequest).slice(0, 500)}`
       : '',
